@@ -1,0 +1,23 @@
+{"abi": "aarch64", "policy_version": 1, "enforce": true, "entries_exec": 2, "entries_net": 0,
+ "rules": {"total": 2, "kernel": 2, "detection_skipped": 0, "disabled": 0}, "global_mode": "enforce",
+ "taint_new_min": 1,
+ "steps": [
+  {"name": "det1", "op": "exec", "rc": 42, "exec_errno": 1, "target": "/tmp/kma-iot-safe-test/t/p1", "decision": "deny",
+   "rule": 401, "severity": "critical", "depth": 2, "taint": true,
+   "matched_state": {"target_taint": ["written_by_service"], "required_flags": [], "reason": "exec_tainted"}},
+  {"name": "clean", "op": "exec", "rc": 0, "target": "/tmp/kma-iot-safe-test/clean", "decision": null},
+  {"name": "mv", "op": "exec", "rc": 42, "exec_errno": 1, "target": "/tmp/kma-iot-safe-test/t/p1mv", "decision": "deny",
+   "rule": 401, "severity": "critical", "depth": 2, "taint": true,
+   "matched_state": {"target_taint": ["written_by_service"], "required_flags": [], "reason": "exec_tainted"}},
+  {"name": "ln", "op": "exec", "rc": 42, "exec_errno": 1, "target": "/tmp/kma-iot-safe-test/t/p1ln", "decision": "deny",
+   "rule": 401, "severity": "critical", "depth": 2, "taint": true,
+   "matched_state": {"target_taint": ["written_by_service"], "required_flags": [], "reason": "exec_tainted"}},
+  {"name": "cp3", "op": "exec", "rc": 0, "target": "/tmp/kma-iot-safe-test/t/p3", "decision": null},
+  {"name": "unrel", "op": "exec", "rc": 0, "target": "/tmp/kma-iot-safe-test/t/p1mv", "decision": null, "lineage": false},
+  {"name": "mmx", "op": "mmap", "errno": 1, "target": "p1mv", "decision": "deny", "rule": 402,
+   "severity": "critical", "depth": 0, "taint": true,
+   "matched_state": {"target_taint": ["written_by_service"], "required_flags": [], "reason": "mmap_tainted"}},
+  {"name": "mmr", "op": "mmap", "errno": 0, "decision": null},
+  {"name": "mmc", "op": "mmap", "errno": 0, "decision": null},
+  {"name": "rd", "op": "exec", "rc": 0, "target": "/tmp/kma-iot-safe-test/clean", "decision": null}
+ ]}

@@ -1,0 +1,43 @@
+seed bound chain1 pid=19962 ppid=1 sid=95
+seed bound chain2 pid=19988 ppid=19962 sid=95
+seed bound chain3 pid=19990 ppid=19988 sid=95
+seed bound chain4 pid=19992 ppid=19990 sid=95
+seed bound chain5 pid=19994 ppid=19992 sid=95
+seed bound chain6 pid=19996 ppid=19994 sid=95
+seed bound chain7 pid=20000 ppid=19996 sid=95
+seed bound chain8 pid=20002 ppid=20000 sid=95
+seed bound chain9 pid=20004 ppid=20002 sid=95
+seed bound chain10 pid=20006 ppid=20004 sid=95
+seed bound chain11 pid=20009 ppid=20006 sid=95
+seed bound chain12 pid=20010 ppid=20009 sid=95
+seed bound chain13 pid=20016 ppid=20010 sid=95
+seed bound chain14 pid=20017 ppid=20016 sid=95
+seed bound chain15 pid=20021 ppid=20017 sid=95
+seed bound chain16 pid=20025 ppid=20021 sid=95
+seed bound chain17 pid=20027 ppid=20025 sid=95
+seed bound chain18 pid=20028 ppid=20027 sid=95
+seed bound chain19 pid=20029 ppid=20028 sid=95
+seed bound chain20 pid=20032 ppid=20029 sid=95
+seed daemon daemon pid=19978 ppid=1 sid=19978
+seed nosess root pid=19955 ppid=1 sid=95
+seed nosess child pid=19980 ppid=19955 sid=95
+seed nosess grandchild pid=19982 ppid=19980 sid=95
+seed orphan root pid=19954 ppid=1 sid=19954
+seed orphan child pid=19974 ppid=19954 sid=19954
+seed orphan grandchild pid=19975 ppid=19974 sid=19954
+seed tree32 root pid=19952 ppid=1 sid=19952
+seed tree32 child pid=19998 ppid=19952 sid=19952
+seed tree32 thread pid=19952 tid=19997
+seed tree32 grandchild pid=20001 ppid=19998 sid=19952
+seed tree64 root pid=19951 ppid=1 sid=19951
+seed tree64 thread pid=19951 tid=19976
+seed tree64 child pid=19977 ppid=19951 sid=19951
+seed tree64 grandchild pid=19979 ppid=19977 sid=19951
+seed unrel root pid=19956 ppid=1 sid=19956
+seed unrel thread pid=19956 tid=19984
+seed unrel child pid=19985 ppid=19956 sid=19956
+seed unrel grandchild pid=19987 ppid=19985 sid=19956
+seed live root pid=21337 ppid=20844 sid=21337
+seed live thread pid=21337 tid=21403
+seed live child pid=21404 ppid=21337 sid=21337
+seed live grandchild pid=21406 ppid=21404 sid=21337

@@ -1,0 +1,9 @@
+{"abi": "arm-eabi", "policy_version": 1, "enforce": true, "entries_exec": 1, "entries_net": 0,
+ "rules": {"total": 1, "kernel": 1, "detection_skipped": 0, "disabled": 0}, "global_mode": "enforce",
+ "steps": [
+  {"name": "det-listen32", "op": "listen", "errno": 1, "decision": "deny", "rule": 601,
+   "severity": "critical", "depth": 1,
+   "matched_state": {"target_taint": [], "required_flags": ["spawned_shell"], "reason": "flags"},
+   "flags": ["spawned_shell"]},
+  {"name": "ok-listen32", "op": "listen", "errno": 0, "decision": null}
+ ]}

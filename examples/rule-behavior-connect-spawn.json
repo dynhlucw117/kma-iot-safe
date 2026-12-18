@@ -1,0 +1,21 @@
+{
+  "id": 1103,
+  "version": 1,
+  "name": "Deny exec-of-tainted after external connection",
+  "description": "Rule tổ hợp cờ hành vi: task đã kết nối ra ngoài LAN rồi exec file taint. Bắt reverse-shell tải payload rồi chạy.",
+  "enabled": true,
+  "mode": "enforce",
+  "subject": {
+    "service_id": "httpd",
+    "include_descendants": true
+  },
+  "operation": "process.exec",
+  "conditions": {
+    "target_taint": ["written_by_service"],
+    "require_flags": ["connected_external"]
+  },
+  "action": "deny",
+  "log": true,
+  "severity": "critical",
+  "priority": 350
+}

@@ -1,0 +1,51 @@
+step w
+seq copy /tmp/kma-iot-safe-test/h64 /tmp/kma-iot-safe-test/t/p1 pid=8781 ret=0 errno=0
+rc w 0
+step det1
+tree root pid=8819 ppid=8810
+tree child pid=8822 ppid=8819
+tree grandchild pid=8823 ppid=8822 exec /tmp/kma-iot-safe-test/t/p1
+helper abi=aarch64 execv /tmp/kma-iot-safe-test/t/p1: errno=1
+rc det1 42
+step clean
+tree root pid=8857 ppid=8845
+tree child pid=8860 ppid=8857
+tree grandchild pid=8861 ppid=8860 exec /tmp/kma-iot-safe-test/clean
+helper abi=aarch64 pid=8861
+rc clean 0
+step mv
+tree root pid=8955 ppid=8947
+tree child pid=8957 ppid=8955
+tree grandchild pid=8958 ppid=8957 exec /tmp/kma-iot-safe-test/t/p1mv
+helper abi=aarch64 execv /tmp/kma-iot-safe-test/t/p1mv: errno=1
+rc mv 42
+step ln
+tree root pid=9005 ppid=8993
+tree child pid=9009 ppid=9005
+tree grandchild pid=9010 ppid=9009 exec /tmp/kma-iot-safe-test/t/p1ln
+helper abi=aarch64 execv /tmp/kma-iot-safe-test/t/p1ln: errno=1
+rc ln 42
+step cp3
+tree root pid=9041 ppid=9033
+tree child pid=9043 ppid=9041
+tree grandchild pid=9044 ppid=9043 exec /tmp/kma-iot-safe-test/t/p3
+helper abi=aarch64 pid=9044
+rc cp3 0
+step unrel
+helper abi=aarch64 pid=9079 exec /tmp/kma-iot-safe-test/t/p1mv
+helper abi=aarch64 pid=9079
+rc unrel 0
+step mmx
+mmap x /tmp/kma-iot-safe-test/t/p1mv pid=9122 ret=-1 errno=1
+rc mmx 0
+step mmr
+mmap r /tmp/kma-iot-safe-test/t/p1mv pid=9165 ret=0 errno=0
+rc mmr 0
+step mmc
+mmap x /tmp/kma-iot-safe-test/clean pid=9197 ret=0 errno=0
+rc mmc 0
+step rd
+seq read /tmp/kma-iot-safe-test/clean pid=9234 ret=0 errno=0
+seq child pid=9241 ppid=9234 exec /tmp/kma-iot-safe-test/clean
+helper abi=aarch64 pid=9241
+rc rd 0

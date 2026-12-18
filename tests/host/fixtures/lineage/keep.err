@@ -1,0 +1,4 @@
+tree root pid=15864 ppid=15800
+tree child pid=15875 ppid=15864
+tree grandchild pid=15876 ppid=15875 exec /root/kma-iot-safe-test/kis_svc_test64
+helper abi=aarch64 pid=15876 exec /bin/true

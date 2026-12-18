@@ -1,0 +1,8 @@
+step det-listen32
+seq child pid=6288 ppid=6284 exec /tmp/kma-iot-safe-test/fakesh32
+listen 127.0.0.1 0 pid=6288 ret=-1 errno=1
+rc det-listen32 0
+step ok-listen32
+seq child pid=6322 ppid=6320 exec /tmp/kma-iot-safe-test/notsh32
+listen 127.0.0.1 0 pid=6322 ret=0 errno=0
+rc ok-listen32 0

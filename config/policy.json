@@ -1,0 +1,47 @@
+{
+  "policy_version": 9,
+  "global_mode": "enforce",
+  "description": "4.2.3",
+  "rules": [
+    {
+      "id": 4003,
+      "version": 1,
+      "name": "Deny exec of service-written file",
+      "description": "4.2.3",
+      "enabled": true,
+      "mode": "enforce",
+      "subject": {
+        "service_id": "httpd",
+        "include_descendants": true
+      },
+      "operation": "process.exec",
+      "conditions": {
+        "target_taint": ["written_by_service"]
+      },
+      "action": "deny",
+      "log": true,
+      "severity": "critical",
+      "priority": 300
+    },
+    {
+      "id": 4004,
+      "version": 1,
+      "name": "Deny executable mapping of service-written file",
+      "description": "4.2.3",
+      "enabled": true,
+      "mode": "enforce",
+      "subject": {
+        "service_id": "httpd",
+        "include_descendants": true
+      },
+      "operation": "memory.executable",
+      "conditions": {
+        "target_taint": ["written_by_service"]
+      },
+      "action": "deny",
+      "log": true,
+      "severity": "critical",
+      "priority": 300
+    }
+  ]
+}

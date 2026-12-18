@@ -1,0 +1,4 @@
+tree root pid=15705 ppid=15639
+tree child pid=15719 ppid=15705
+tree grandchild pid=15720 ppid=15719 exec /bin/sh
+tree32-sh-ok

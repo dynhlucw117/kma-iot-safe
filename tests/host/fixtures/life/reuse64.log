@@ -1,0 +1,9 @@
+life root pid=10969 ppid=10963 start=216543 hz=100 mono=2165591123314
+life old1 pid=10970 ppid=10969 start=216560 hz=100 mono=2165633817109
+life freed1 pid=10970 mono=2165686482372
+life old2 pid=11013 ppid=10969 start=216954 hz=100 mono=2169567398445
+life freed2 pid=11013 mono=2169627840624
+life settid2 want=11013 pid=11013 errno=0
+life new2 pid=11013 ppid=10969 start=216964 hz=100 mono=2169682005007
+life settid want=10970 pid=10970 errno=0
+life probe pid=10970 ppid=10978 start=216629 hz=100 mono=2166354194703

@@ -1,0 +1,22 @@
+# Tập tình huống SỬ DỤNG BÌNH THƯỜNG (nhãn âm) cho mục 4.3.2. Mỗi dòng: 3 cột cách nhau bằng TAB.
+#   id   loại   tham_số
+# loại:
+#   get      tham_số = đường dẫn URL trên web quản trị (GET qua $ROUTER_URL)
+#   curl     tham_số = phần đối số của một lệnh curl, ví dụ lấy từ trình duyệt: DevTools ->
+#            Network -> chuột phải yêu cầu -> Copy as cURL (bỏ chữ "curl" đầu dòng). Dùng cho các
+#            thao tác sau đăng nhập (đổi SSID, lưu cấu hình...). Phải còn cookie phiên hợp lệ.
+#   manual   tham_số = mô tả thao tác; script dừng chờ người chạy làm thao tác đó trên trình duyệt,
+#            bấm Enter lúc bắt đầu và lúc kết thúc, rồi hỏi thao tác có thành công không.
+# Ca idle (thiết bị chạy nền) không khai báo ở đây: dùng run-detection.sh --idle-min N.
+B01	get	/
+B02	get	/login.html
+B03	get	/main.html
+B04	get	/index.html
+M01	manual	Đăng nhập web quản trị
+M02	manual	Mở lần lượt các trang trạng thái hệ thống và trạng thái mạng
+M03	manual	Đổi tên Wi-Fi (SSID) rồi lưu
+M04	manual	Đổi mật khẩu Wi-Fi rồi lưu
+M05	manual	Đổi cấu hình LAN hoặc DHCP rồi lưu
+M06	manual	Đồng bộ thời gian hệ thống
+M07	manual	Mở trang công cụ hệ thống, sao lưu cấu hình
+M08	manual	Đăng xuất

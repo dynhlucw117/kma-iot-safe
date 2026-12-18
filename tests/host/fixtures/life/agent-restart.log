@@ -1,0 +1,9 @@
+seed ar root pid=31884 ppid=1 sid=31884
+seed ar thread pid=31884 tid=31887
+seed ar thread pid=31884 tid=31887
+seed ar child pid=31888 ppid=31884 sid=31884
+seed ar grandchild pid=31889 ppid=31888 sid=31884
+seed arx root pid=32133 ppid=1 sid=32133
+seed arx thread pid=32133 tid=32139
+seed arx child pid=32140 ppid=32133 sid=32133
+seed arx grandchild pid=32142 ppid=32140 sid=32133

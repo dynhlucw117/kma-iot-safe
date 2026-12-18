@@ -1,0 +1,5 @@
+life root pid=11672 ppid=11671 start=224855 hz=100 mono=2248601400829
+life thread pid=11672 tid=11673
+life image pid=11672 ppid=11671 start=224855 hz=100 mono=2248646669033
+life corrtid want=11673 pid=11673 errno=0
+life newT pid=11673 ppid=11672 start=224865 hz=100 mono=2248666912777

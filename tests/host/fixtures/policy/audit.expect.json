@@ -1,0 +1,6 @@
+{"abi": "aarch64", "policy_version": 1, "entries_exec": 0, "entries_net": 1,
+ "rules": {"total": 1, "kernel": 1, "detection_skipped": 0, "disabled": 0}, "global_mode": "audit",
+ "steps": [
+  {"name": "conn-audit", "op": "connect", "errno": 111, "decision": "would_deny", "rule": 311,
+   "severity": "high", "depth": 0, "daddr": "127.66.0.5", "dport": 7, "protocol": "tcp"}
+ ]}

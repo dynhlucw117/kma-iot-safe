@@ -1,0 +1,22 @@
+# bpf_lsm_* trong BTF guest (8af71739712f6eb08e5dfa5b95d282769eb3afbdc09960df40fc86f6be358a31)
+present	required	bpf_lsm_bprm_check_security	[151490] FUNC 'bpf_lsm_bprm_check_security' type_id=95392 linkage=static
+present	required	bpf_lsm_file_open	[151514] FUNC 'bpf_lsm_file_open' type_id=54421 linkage=static
+present	required	bpf_lsm_socket_connect	[151671] FUNC 'bpf_lsm_socket_connect' type_id=95647 linkage=static
+present	required	bpf_lsm_socket_bind	[151670] FUNC 'bpf_lsm_socket_bind' type_id=95647 linkage=static
+present	required	bpf_lsm_socket_listen	[151678] FUNC 'bpf_lsm_socket_listen' type_id=42574 linkage=static
+present	required	bpf_lsm_socket_sendmsg	[151681] FUNC 'bpf_lsm_socket_sendmsg' type_id=95665 linkage=static
+present	required	bpf_lsm_mmap_file	[151590] FUNC 'bpf_lsm_mmap_file' type_id=71323 linkage=static
+present	required	bpf_lsm_file_mprotect	[151513] FUNC 'bpf_lsm_file_mprotect' type_id=95425 linkage=static
+present	required	bpf_lsm_kernel_read_file	[151582] FUNC 'bpf_lsm_kernel_read_file' type_id=95521 linkage=static
+present	required	bpf_lsm_kernel_load_data	[151578] FUNC 'bpf_lsm_kernel_load_data' type_id=95513 linkage=static
+present	required	bpf_lsm_task_kill	[151697] FUNC 'bpf_lsm_task_kill' type_id=95685 linkage=static
+present	required	bpf_lsm_ptrace_access_check	[151614] FUNC 'bpf_lsm_ptrace_access_check' type_id=71325 linkage=static
+present	required	bpf_lsm_bpf	[151483] FUNC 'bpf_lsm_bpf' type_id=74793 linkage=static
+present	required	bpf_lsm_task_alloc	[151687] FUNC 'bpf_lsm_task_alloc' type_id=95672 linkage=static
+present	optional	bpf_lsm_file_permission	[151515] FUNC 'bpf_lsm_file_permission' type_id=90215 linkage=static
+present	optional	bpf_lsm_sb_mount	[151630] FUNC 'bpf_lsm_sb_mount' type_id=95586 linkage=static
+present	optional	bpf_lsm_sb_umount	[151636] FUNC 'bpf_lsm_sb_umount' type_id=95596 linkage=static
+present	symbol	bpf_task_storage_get	[105609] FUNC 'bpf_task_storage_get' type_id=105608 linkage=static
+present	symbol	bpf_inode_storage_get	[87731] FUNC 'bpf_inode_storage_get' type_id=87730 linkage=static
+present	symbol	bpf_ringbuf_reserve	[52212] FUNC 'bpf_ringbuf_reserve' type_id=52211 linkage=static
+present	symbol	bpf_iter_task	[70952] FUNC 'bpf_iter_task' type_id=70951 linkage=static

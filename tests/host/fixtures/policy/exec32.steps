@@ -1,0 +1,16 @@
+step tree-a
+tree root pid=25162 ppid=25157
+tree child pid=25163 ppid=25162
+tree grandchild pid=25164 ppid=25163 exec /tmp/kma-iot-safe-test/deny-a32
+helper abi=arm-eabi pid=25164
+rc tree-a 0
+step tree-o
+tree root pid=25169 ppid=25157
+tree child pid=25173 ppid=25169
+tree grandchild pid=25174 ppid=25173 exec /tmp/kma-iot-safe-test/other32
+helper abi=arm-eabi pid=25174
+rc tree-o 0
+step unrel-a
+helper abi=arm-eabi pid=25175 exec /tmp/kma-iot-safe-test/deny-a32
+helper abi=arm-eabi pid=25175
+rc unrel-a 0

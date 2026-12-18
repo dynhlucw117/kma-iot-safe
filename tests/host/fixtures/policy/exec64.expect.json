@@ -1,0 +1,15 @@
+{"abi": "aarch64", "policy_version": 1, "entries_exec": 4,
+ "rules": {"total": 9, "kernel": 7, "detection_skipped": 1, "disabled": 1},
+ "unresolved": [["svc-test", "/tmp/kma-iot-safe-test/khong-ton-tai", "enoent"]],
+ "steps": [
+  {"name": "tree-a", "target": "/root/kma-iot-safe-test/deny-a64", "decision": "would_deny", "rule": 101, "severity": "high", "depth": 2,
+   "stat": "deny-a64", "dev_major_gt0": true},
+  {"name": "root-a", "target": "/root/kma-iot-safe-test/deny-a64", "decision": "would_deny", "rule": 101, "severity": "high", "depth": 0},
+  {"name": "tree-b", "target": "/tmp/kma-iot-safe-test/deny-b64", "decision": null},
+  {"name": "root-b", "target": "/tmp/kma-iot-safe-test/deny-b64", "decision": "would_deny", "rule": 102, "severity": "medium", "depth": 0,
+   "stat": "deny-b64"},
+  {"name": "tree-c", "target": "/tmp/kma-iot-safe-test/allow-c64", "decision": "allow", "rule": 103, "severity": "info", "depth": 2},
+  {"name": "tree-d", "target": "/tmp/kma-iot-safe-test/conf-d64", "decision": "would_deny", "rule": 105, "severity": "critical", "depth": 2},
+  {"name": "tree-o", "target": "/tmp/kma-iot-safe-test/other64", "decision": null},
+  {"name": "unrel-a", "target": "/root/kma-iot-safe-test/deny-a64", "decision": null, "lineage": false}
+ ]}

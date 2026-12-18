@@ -1,0 +1,10 @@
+state/
+build/
+CLAUDE.local.md
+*.o
+*.skel.h
+node_modules/
+__pycache__/
+.venv/
+.pytest_cache/
+target/*/vmlinux.btf

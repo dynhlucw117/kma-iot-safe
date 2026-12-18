@@ -1,0 +1,18 @@
+{"abi": "aarch64", "policy_version": 1, "enforce": true, "entries_exec": 1, "entries_net": 2,
+ "rules": {"total": 3, "kernel": 3, "detection_skipped": 0, "disabled": 0}, "global_mode": "enforce",
+ "steps": [
+  {"name": "conn-enf", "op": "connect", "errno": 1, "decision": "deny", "rule": 301, "severity": "high",
+   "depth": 0, "daddr": "127.66.0.5", "dport": 7, "protocol": "tcp"},
+  {"name": "allow-exc", "op": "connect", "errno": 111, "decision": "allow", "rule": 302, "severity": "high",
+   "depth": 0, "daddr": "127.66.1.1", "dport": 7, "protocol": "tcp", "mode": "enforce"},
+  {"name": "v4mapped", "op": "connect", "errno": 1, "decision": "deny", "rule": 301, "severity": "high",
+   "depth": 0, "daddr": "::ffff:127.66.0.5", "dport": 7, "protocol": "tcp", "family": "inet6"},
+  {"name": "neg-port", "op": "connect", "errno": 111, "decision": null},
+  {"name": "neg-udp", "op": "connect", "errno": 0, "decision": null},
+  {"name": "neg-cidr", "op": "connect", "errno": 111, "decision": null},
+  {"name": "exec-enf", "op": "exec", "rc": 42, "exec_errno": 1, "target": "/tmp/kma-iot-safe-test/deny-e",
+   "decision": "deny", "rule": 303, "severity": "high", "depth": 2},
+  {"name": "exec-ok", "op": "exec", "decision": null},
+  {"name": "unrel-conn", "op": "connect", "errno": 111, "decision": null, "lineage": false},
+  {"name": "unrel-exec", "op": "exec", "decision": null, "lineage": false}
+ ]}

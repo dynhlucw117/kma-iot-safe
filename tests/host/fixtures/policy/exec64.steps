@@ -1,0 +1,42 @@
+step tree-a
+tree root pid=24718 ppid=24717
+tree child pid=24720 ppid=24718
+tree grandchild pid=24721 ppid=24720 exec /root/kma-iot-safe-test/deny-a64
+helper abi=aarch64 pid=24721
+rc tree-a 0
+step root-a
+helper abi=aarch64 pid=24724 exec /root/kma-iot-safe-test/deny-a64
+helper abi=aarch64 pid=24724
+rc root-a 0
+step tree-b
+tree root pid=24727 ppid=24717
+tree child pid=24728 ppid=24727
+tree grandchild pid=24729 ppid=24728 exec /tmp/kma-iot-safe-test/deny-b64
+helper abi=aarch64 pid=24729
+rc tree-b 0
+step root-b
+helper abi=aarch64 pid=24730 exec /tmp/kma-iot-safe-test/deny-b64
+helper abi=aarch64 pid=24730
+rc root-b 0
+step tree-c
+tree root pid=24732 ppid=24717
+tree child pid=24734 ppid=24732
+tree grandchild pid=24735 ppid=24734 exec /tmp/kma-iot-safe-test/allow-c64
+helper abi=aarch64 pid=24735
+rc tree-c 0
+step tree-d
+tree root pid=24741 ppid=24717
+tree child pid=24746 ppid=24741
+tree grandchild pid=24747 ppid=24746 exec /tmp/kma-iot-safe-test/conf-d64
+helper abi=aarch64 pid=24747
+rc tree-d 0
+step tree-o
+tree root pid=24748 ppid=24717
+tree child pid=24749 ppid=24748
+tree grandchild pid=24750 ppid=24749 exec /tmp/kma-iot-safe-test/other64
+helper abi=aarch64 pid=24750
+rc tree-o 0
+step unrel-a
+helper abi=aarch64 pid=24751 exec /root/kma-iot-safe-test/deny-a64
+helper abi=aarch64 pid=24751
+rc unrel-a 0

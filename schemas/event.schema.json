@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kma-iot-safe/schemas/event.schema.json",
+  "title": "KMA IoT Safe Event",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "event_id",
+    "device_id",
+    "boot_id",
+    "sequence",
+    "timestamp",
+    "event_type",
+    "process",
+    "decision"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "device_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "boot_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "agent_session_id": { "type": "string", "maxLength": 128 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "monotonic_ns": { "type": "integer", "minimum": 0 },
+    "event_type": {
+      "enum": ["syscall", "lifecycle", "policy_decision", "agent_health", "policy_deployment", "alert"],
+      "description": "lifecycle (P2-S3): sự kiện vòng đời tiến trình không gắn với một syscall, hiện chỉ có operation=process.exit (tp_btf/sched_process_exit, chỉ cho leader có nhãn lineage)."
+    },
+    "architecture": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "Kiến trúc của TASK tạo event: arm cho ARM32 compat, aarch64 cho native. Không phải kiến trúc build host/kernel."
+    },
+    "abi": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "ABI của task, ví dụ arm-eabi hoặc aarch64; số syscall và độ rộng con trỏ theo trường này."
+    },
+    "service_id": { "type": ["string", "null"], "maxLength": 64 },
+    "tracking_state": {
+      "enum": ["complete", "incomplete", "unprotected", null],
+      "description": "complete: task thuộc lineage một dịch vụ đã đăng ký với ancestry chắc chắn; incomplete: không khôi phục chắc chắn được ancestry (seed trước agent, chạm bound hoặc đọc lỗi; service_id có thể null = không thuộc dịch vụ nào); unprotected: task không thuộc lineage nào (chỉ gặp ở bộ lọc watch); null: event của chính agent."
+    },
+    "process": {
+      "type": "object",
+      "required": ["pid", "tgid", "ppid", "uid", "gid", "comm"],
+      "properties": {
+        "pid": { "type": "integer", "minimum": 0 },
+        "tgid": { "type": "integer", "minimum": 0 },
+        "ppid": { "type": "integer", "minimum": 0 },
+        "uid": { "type": "integer", "minimum": 0 },
+        "gid": { "type": "integer", "minimum": 0 },
+        "comm": { "type": "string", "maxLength": 16 },
+        "start_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "group_leader->start_boottime (ns) của tiến trình (P2-S3). Cùng với tgid là khóa định danh tiến trình: cùng tgid, khác start_ns là tiến trình khác (PID reuse). Khớp /proc/<pid>/stat starttime × (1e9/CLK_TCK)."
+        },
+        "executable": { "type": ["string", "null"], "maxLength": 255 },
+        "root_tgid": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "tgid của tiến trình gốc dịch vụ (từ svc_ctx trong TASK_STORAGE); null khi task không thuộc lineage."
+        },
+        "lineage": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["depth", "origin", "source", "root_start_ns"],
+          "description": "Ngữ cảnh lineage do nhân giữ (Phase 2, docs/03 §4). null khi task không thuộc lineage.",
+          "properties": {
+            "depth": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Số lần fork/clone (không tính thread) từ gốc: 0 = chính gốc. Không đổi qua exec."
+            },
+            "origin": {
+              "enum": ["exec", "fork", "seed"],
+              "description": "exec: task thành gốc khi exec executable đã đăng ký (sched_process_exec); fork: kế thừa tại lsm/task_alloc; seed: gán bởi iter/task cho tiến trình có trước agent."
+            },
+            "source": {
+              "enum": ["live", "seeded", "incomplete"],
+              "description": "Nguồn nhãn của lineage. live: gốc nhận tại exec khi agent đã attach; seeded: iter/task khôi phục chắc chắn cho tiến trình có trước agent; incomplete: seed không khôi phục chắc chắn được (service_id có thể null). Con cháu kế thừa nguồn của task tạo ra nó. tracking_state = incomplete khi và chỉ khi source = incomplete."
+            },
+            "root_start_ns": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "start_boottime (ns) của task gốc: cùng root_tgid, khác giá trị này là instance khác (chống PID reuse)."
+            }
+          }
+        },
+        "ancestors": {
+          "type": ["array", "null"],
+          "maxItems": 4,
+          "description": "Cây tiến trình: tối đa 4 tổ tiên theo real_parent, gần nhất trước (chỉ event process.exec). Bằng chứng để đọc log, không dùng cho quyết định.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tgid", "comm"],
+            "properties": {
+              "tgid": { "type": "integer", "minimum": 0 },
+              "comm": { "type": "string", "maxLength": 16 }
+            }
+          }
+        },
+        "behavior_flags": {
+          "type": "array",
+          "items": {
+            "enum": ["connected_external", "wrote_tmp", "spawned_shell", "bound_listen", "loaded_tainted"]
+          },
+          "description": "Cờ hành vi hiện có của task tại thời điểm quyết định."
+        }
+      }
+    },
+    "syscall": {
+      "type": ["object", "null"],
+      "properties": {
+        "id": { "type": "integer" },
+        "name": { "type": "string", "maxLength": 64 },
+        "return_value": {
+          "type": ["integer", "null"],
+          "description": "null cho event policy_decision từ LSM (LSM chạy trước khi syscall hoàn tất)."
+        },
+        "command": { "type": ["string", "null"], "maxLength": 512 },
+        "argv": {
+          "type": ["array", "null"],
+          "maxItems": 8,
+          "items": { "type": "string", "maxLength": 127 },
+          "description": "argv đã thu có giới hạn (8 tham số, 127 ký tự/tham số, tổng 512 byte kể cả NUL); command là argv nối bằng dấu cách."
+        },
+        "args_truncated": { "type": "boolean" },
+        "phase": {
+          "enum": ["enter", "exit", null],
+          "description": "enter: phát tại sys_enter (exec, cần argv trước khi image bị thay; exit/exit_group, vốn không có sys_exit); exit: phát tại sys_exit kèm return_value, ABI và số syscall lấy từ entry (correlate theo TID)."
+        },
+        "exit_code": {
+          "type": ["integer", "null"],
+          "description": "Chỉ cho exit/exit_group (phase=enter): tham số exit code (int) của task."
+        }
+      }
+    },
+    "operation": {
+      "type": ["string", "null"],
+      "maxLength": 64,
+      "description": "Tên thao tác ngữ nghĩa. process.exit chỉ có ở event lifecycle, để quan sát; không phải thao tác rule."
+    },
+    "exit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "signal", "core_dumped", "group_dead", "raw"],
+      "description": "Event lifecycle process.exit (P2-S3): task->exit_code tại sched_process_exit của leader.",
+      "properties": {
+        "code": { "type": ["integer", "null"], "minimum": 0, "maximum": 255, "description": "Mã exit (status >> 8) khi thoát bình thường; null khi chết do tín hiệu." },
+        "signal": { "type": ["integer", "null"], "minimum": 1, "maximum": 127, "description": "Tín hiệu kết thúc tiến trình; null khi thoát bình thường." },
+        "core_dumped": { "type": "boolean" },
+        "group_dead": { "type": "boolean", "description": "true: leader là thread cuối của tiến trình (signal->live = 0). false: leader thoát trước các thread khác (pthread_exit), event đến sớm." },
+        "raw": { "type": "integer", "minimum": 0, "description": "task->exit_code thô (dạng wait status)." }
+      }
+    },
+    "census": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tasks", "procs", "by_service", "incomplete", "error"],
+      "description": "agent_health running/stopped ở bộ lọc lineage (P2-S3): số task đang có svc_ctx, đếm bằng iter/task (kis_seed_dump) tại thời điểm báo. stopped: đếm sau khi detach.",
+      "properties": {
+        "tasks": { "type": "integer", "minimum": 0, "description": "Task (gồm thread) có nhãn." },
+        "procs": { "type": "integer", "minimum": 0, "description": "Tiến trình (leader) có nhãn." },
+        "by_service": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tasks", "procs"],
+            "properties": {
+              "tasks": { "type": "integer", "minimum": 0 },
+              "procs": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "incomplete": { "type": "integer", "minimum": 0, "description": "Task có nhãn incomplete không rõ dịch vụ (service_idx = 0)." },
+        "error": { "type": ["string", "null"], "maxLength": 32 }
+      }
+    },
+    "target": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "description": "Đối tượng của thao tác. exec/file: dev,inode (nhân resolve, dev dạng \"maj:min\" theo s_dev), path (best-effort từ user). network: family,daddr,dport,protocol.",
+      "properties": {
+        "dev": { "type": ["integer", "string", "null"] },
+        "inode": { "type": ["integer", "null"] },
+        "path": { "type": ["string", "null"], "maxLength": 255 },
+        "path_retry": {
+          "type": "boolean",
+          "description": "Quan sát file (P1-S3): true khi đọc path tại sys_enter lỗi (trang user chưa nạp) và path được đọc lại tại sys_exit. Chỉ làm giàu event, không dùng enforce (TOCTOU)."
+        },
+        "dfd": {
+          "type": ["integer", "null"],
+          "description": "fd thư mục của openat/openat2 (-100 = AT_FDCWD); null với open/creat."
+        },
+        "flags": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Flags open từ bộ nhớ user/thanh ghi (creat: O_CREAT|O_WRONLY|O_TRUNC). Giá trị O_* giống nhau ở arm-eabi và aarch64."
+        },
+        "flags_decoded": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 16 }
+        },
+        "access": {
+          "enum": ["read", "write", "read_write", "path"],
+          "description": "Chế độ truy cập theo flags user, chỉ theo O_ACCMODE/O_PATH: O_PATH -> path; O_RDONLY -> read; O_WRONLY -> write; O_RDWR -> read_write. Khi open thành công phải khớp f_mode. operation: file.write nếu write/read_write hoặc có O_CREAT/O_TRUNC; file.read nếu read; file.open nếu path (docs/03 §2.8)."
+        },
+        "mode": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Quyền tạo file (chỉ khi có O_CREAT/O_TMPFILE hoặc creat)."
+        },
+        "f_mode": {
+          "type": "array",
+          "items": { "enum": ["read", "write", "exec", "path"] },
+          "description": "f_mode của struct file do nhân resolve (open thành công). Bằng chứng, best-effort."
+        },
+        "family": {
+          "type": ["string", "null"],
+          "maxLength": 16,
+          "description": "Quan sát mạng (P1-S4): address family của sockaddr trong tham số (hoặc tham số domain của socket()): inet, inet6, unix, packet, netlink, hoặc af_<N>."
+        },
+        "family_nr": { "type": ["integer", "null"], "minimum": 0 },
+        "daddr": {
+          "type": ["string", "null"],
+          "maxLength": 64,
+          "description": "Địa chỉ trong tham số của thao tác (đọc từ user, chỉ làm giàu event): đích với connect/sendto/sendmsg/sendmmsg, địa chỉ cục bộ được bind với bind. Khớp destination_cidr của rule."
+        },
+        "protocol": {
+          "type": ["string", "null"],
+          "enum": ["tcp", "udp", "other", null],
+          "description": "(P3-S2) Quyết định connect: sk_protocol của socket chuẩn hóa như khóa policy (6 -> tcp, 17 -> udp, còn lại other); số gốc ở protocol_nr."
+        },
+        "v4mapped": {
+          "type": "boolean",
+          "description": "(P3-S2) Quyết định connect: socket AF_INET6 tới ::ffff:a.b.c.d, được khớp như IPv4."
+        },
+        "dport": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Port trong tham số, đã đổi từ network order (sin_port) sang số."
+        },
+        "abstract": { "type": "boolean", "description": "Socket unix abstract (sun_path bắt đầu bằng NUL); path in dạng @tên." },
+        "addr_retry": {
+          "type": "boolean",
+          "description": "sockaddr đọc lỗi tại sys_enter và đọc lại thành công tại sys_exit."
+        },
+        "fd": { "type": ["integer", "null"], "description": "fd tham số (accept: fd đang listen)." },
+        "backlog": { "type": ["integer", "null"] },
+        "vlen": { "type": ["integer", "null"], "minimum": 0, "description": "sendmmsg: số message." },
+        "addrs_truncated": {
+          "type": "boolean",
+          "description": "sendmmsg có vlen > 1: chỉ địa chỉ của message đầu được thu."
+        },
+        "sock_type": {
+          "type": ["string", "null"],
+          "maxLength": 16,
+          "description": "socket(): type được yêu cầu (stream, dgram, raw, seqpacket hoặc t<N>), đã bỏ cờ SOCK_NONBLOCK/SOCK_CLOEXEC."
+        },
+        "protocol_nr": { "type": ["integer", "null"], "description": "socket(): tham số protocol." },
+        "socket": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "description": "Thông tin socket do nhân resolve qua fd -> file -> socket -> sock (best-effort, bằng chứng). lport từ skc_num (host order), rport từ skc_dport (network order, đã đổi).",
+          "properties": {
+            "family": { "type": "string", "maxLength": 16 },
+            "type": { "type": "string", "maxLength": 16 },
+            "protocol": { "type": ["string", "integer"] },
+            "laddr": { "type": ["string", "null"], "maxLength": 64 },
+            "lport": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535 },
+            "raddr": { "type": ["string", "null"], "maxLength": 64 },
+            "rport": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535 }
+          }
+        },
+        "image_abi": {
+          "enum": ["arm-eabi", "aarch64"],
+          "description": "ABI của image SAU exec thành công (TIF_32BIT tại sys_exit). abi của event vẫn là ABI tại entry (quy tắc 18)."
+        },
+        "taint": {
+          "type": "array",
+          "items": { "enum": ["written_by_service", "downloaded"] }
+        },
+        "taint_services": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "maxLength": 64 },
+          "description": "(P4-S1) Các dịch vụ đã ghi inode đích (taint INODE_STORAGE); taint có written_by_service khi mảng khác rỗng."
+        },
+        "prot": { "type": "integer", "minimum": 0, "description": "(P4-S1) memory.executable: prot của mmap (có PROT_EXEC = 4)." }
+      }
+    },
+    "rule_id": { "type": ["integer", "null"], "minimum": 1 },
+    "policy_version": { "type": ["integer", "null"], "minimum": 1 },
+    "mode": { "enum": ["audit", "enforce", null] },
+    "decision": {
+      "enum": ["allow", "deny", "would_deny", "no_policy", "error_allow", "observed"]
+    },
+    "decision_errno": { "type": ["integer", "null"] },
+    "matched_state": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Điều kiện trạng thái của ứng viên thắng (INV-4, FR-DET-005). Object khi rule thắng có target_taint/require_flags; null khi rule thắng không có điều kiện trạng thái hoặc không có rule khớp (error_allow). exclude_flags không xuất hiện: cờ cấm là cờ task KHÔNG có.",
+      "required": ["target_taint", "required_flags", "reason"],
+      "properties": {
+        "target_taint": {
+          "type": "array",
+          "items": { "enum": ["written_by_service", "downloaded"] }
+        },
+        "required_flags": {
+          "type": "array",
+          "items": {
+            "enum": ["connected_external", "wrote_tmp", "spawned_shell", "bound_listen", "loaded_tainted"]
+          }
+        },
+        "reason": {
+          "enum": ["exec_tainted", "mmap_tainted", "flags"],
+          "description": "(Phase 4) exec_tainted/mmap_tainted khi ứng viên thắng có target_taint (process.exec / memory.executable); flags khi chỉ có cờ hành vi."
+        }
+      }
+    },
+    "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+    "extraction_error": { "type": ["string", "null"], "maxLength": 256 },
+    "metrics": {
+      "type": ["object", "null"],
+      "additionalProperties": { "type": "integer", "minimum": 0 },
+      "description": "Bộ đếm cho agent_health status=running (định kỳ) và stopped: ringbuf_lost, exit_without_entry, corr_stale, pend_stale, proc_exit_dethread, read_err, events_emitted, events_exec, events_proc_exit, events_process_exit, lineage_*... (FR-OBS-009)."
+    },
+    "seed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "agent_health status=seeded (P2-S2, docs/03b §6.1): kết quả seed tiến trình có trước agent bằng dump -> decide -> apply. Bộ đếm nhãn (roots..incomplete_chain) cộng dồn qua các lượt; bộ đếm trạng thái (records..read_err) là của lượt cuối.",
+      "required": ["passes", "converged", "forced_final", "error", "pass", "roots", "descendants", "incomplete", "already", "decisions_cleared", "duration_ms", "incomplete_tasks", "incomplete_truncated"],
+      "properties": {
+        "passes": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "converged": { "type": "boolean", "description": "Một lượt tạo 0 nhãn mới và không còn bản ghi hoãn." },
+        "forced_final": { "type": "boolean", "description": "Lượt 4 (final) phải chốt bản ghi lệch lẽ ra bị hoãn." },
+        "error": { "type": ["string", "null"], "maxLength": 32 },
+        "pass": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["records", "procs", "decisions", "deferred", "forced", "created", "already", "race_lost"],
+            "properties": {
+              "records": { "type": "integer", "minimum": 0 },
+              "procs": { "type": "integer", "minimum": 0 },
+              "decisions": { "type": "integer", "minimum": 0 },
+              "deferred": { "type": "integer", "minimum": 0 },
+              "forced": { "type": "integer", "minimum": 0 },
+              "created": { "type": "integer", "minimum": 0 },
+              "already": { "type": "integer", "minimum": 0 },
+              "race_lost": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "roots": { "type": "integer", "minimum": 0 },
+        "descendants": { "type": "integer", "minimum": 0 },
+        "anchored": { "type": "integer", "minimum": 0 },
+        "incomplete": { "type": "integer", "minimum": 0 },
+        "incomplete_anchor": { "type": "integer", "minimum": 0 },
+        "incomplete_exec": { "type": "integer", "minimum": 0 },
+        "incomplete_session": { "type": "integer", "minimum": 0 },
+        "incomplete_bound": { "type": "integer", "minimum": 0 },
+        "incomplete_chain": { "type": "integer", "minimum": 0 },
+        "records": { "type": "integer", "minimum": 0 },
+        "procs": { "type": "integer", "minimum": 0 },
+        "kthreads": { "type": "integer", "minimum": 0 },
+        "exiting": { "type": "integer", "minimum": 0 },
+        "already": { "type": "integer", "minimum": 0 },
+        "live_anchor_skip": { "type": "integer", "minimum": 0 },
+        "unrelated": { "type": "integer", "minimum": 0 },
+        "read_err": { "type": "integer", "minimum": 0 },
+        "decisions_cleared": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["before", "after"],
+          "properties": {
+            "before": { "type": "integer", "description": "Số entry seed_decisions xóa trước lượt đầu; âm là -errno." },
+            "after": { "type": "integer", "description": "Số entry xóa sau lượt cuối; âm là -errno." }
+          }
+        },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "incomplete_tasks": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tgid", "comm", "service_id", "root_tgid", "depth", "reason"],
+            "properties": {
+              "tgid": { "type": "integer", "minimum": 0 },
+              "start_ns": { "type": "integer", "minimum": 0, "description": "start_boottime của tiến trình (P2-S3); cùng tgid là khóa định danh." },
+              "comm": { "type": "string", "maxLength": 128 },
+              "service_id": { "type": ["string", "null"], "maxLength": 64 },
+              "root_tgid": { "type": "integer", "minimum": 0 },
+              "depth": { "type": "integer", "minimum": 0 },
+              "reason": { "enum": ["anchor", "exec_id", "session", "bound", "chain"] }
+            }
+          }
+        },
+        "incomplete_truncated": { "type": "boolean" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "(Phase 3) Kết quả nạp một file policy .kpol, chỉ có ở event_type=policy_deployment. activated: inner map mới đã đặt vào khe `slot` và khe active đã lật (nguyên tử với đường quyết định BPF). rejected: không đổi policy đang chạy; active_version giữ nguyên (null nếu chưa có policy nào, khi đó agent khởi động thất bại).",
+      "required": ["status", "file", "version", "active_version", "previous_version", "error"],
+      "properties": {
+        "status": { "enum": ["activated", "rejected"] },
+        "file": { "type": "string", "maxLength": 255 },
+        "version": { "type": ["integer", "null"], "minimum": 1, "description": "policy_version trong file; null nếu không đọc được." },
+        "active_version": { "type": ["integer", "null"], "minimum": 1, "description": "Version đang chạy SAU event này." },
+        "previous_version": { "type": ["integer", "null"], "minimum": 1, "description": "Version đang chạy TRƯỚC event này." },
+        "global_mode": { "enum": ["audit", "enforce", null] },
+        "slot": { "type": ["integer", "null"], "minimum": 0, "maximum": 1 },
+        "error": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["code", "detail"],
+          "properties": {
+            "code": {
+              "enum": ["io", "format", "checksum", "stale_version", "target_is_symlink",
+                       "target_not_regular", "target_alias_conflict", "too_many_entries", "map", "fault"]
+            },
+            "detail": { "type": "string", "maxLength": 255 }
+          }
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "kernel", "detection_skipped", "disabled"],
+          "description": "Số rule trong gói JSON theo compiler: kernel = rule nạp vào map; detection_skipped = rule tầng phát hiện (alert, chưa có engine ở Phase 3); disabled = enabled=false.",
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "kernel": { "type": "integer", "minimum": 0 },
+            "detection_skipped": { "type": "integer", "minimum": 0 },
+            "disabled": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "entries": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "exec = số entry đã nạp vào map đối tượng (exec + mmap từ Phase 4); net = số prefix LPM.",
+          "required": ["exec", "net"],
+          "properties": {
+            "exec": { "type": "integer", "minimum": 0 },
+            "net": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "maxItems": 64,
+          "description": "Entry không resolve được (quy tắc 23): không nạp, báo ở đây, không im lặng. exec có path; net (P3-S2) có target \"proto:port:cidr\" (port 0 = any).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["service_id", "error"],
+            "properties": {
+              "service_id": { "type": "string", "maxLength": 64 },
+              "op": { "enum": ["exec", "mmap", "listen"], "description": "(Phase 4) miền của entry đối tượng." },
+              "path": { "type": "string", "maxLength": 255 },
+              "target": { "type": "string", "maxLength": 64 },
+              "error": { "type": "string", "maxLength": 32 }
+            }
+          }
+        },
+        "unresolved_truncated": { "type": "boolean" }
+      }
+    },
+    "policy_state": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["active_version", "slot", "global_mode"],
+      "description": "(Phase 3) Policy đang chạy, trong agent_health started/running/stopped khi agent có --policy.",
+      "properties": {
+        "active_version": { "type": ["integer", "null"], "minimum": 1 },
+        "slot": { "type": ["integer", "null"], "minimum": 0, "maximum": 1 },
+        "global_mode": { "enum": ["audit", "enforce", null] }
+      }
+    },
+    "kernel_architecture": { "type": "string", "maxLength": 32 },
+    "kernel_release": { "type": "string", "maxLength": 128 }
+  },
+  "allOf": [
+    {
+      "$comment": "Event từ hook LSM dựa trên trạng thái phải giải thích được matched_state.",
+      "if": {
+        "properties": {
+          "event_type": { "const": "policy_decision" },
+          "decision": { "enum": ["deny", "would_deny"] }
+        },
+        "required": ["event_type", "decision"]
+      },
+      "then": {
+        "required": ["operation", "mode"]
+      }
+    },
+    {
+      "$comment": "(Phase 3, INV-4, FR-POL-008) Quyết định có rule khớp mang rule_id, policy_version, mode, severity; deny mang decision_errno âm, would_deny/allow mang decision_errno null.",
+      "if": {
+        "properties": {
+          "event_type": { "const": "policy_decision" },
+          "decision": { "enum": ["deny", "would_deny", "allow"] }
+        },
+        "required": ["event_type", "decision"]
+      },
+      "then": {
+        "required": ["operation", "rule_id", "policy_version", "mode", "severity", "decision_errno"],
+        "properties": {
+          "rule_id": { "type": "integer" },
+          "policy_version": { "type": "integer" },
+          "mode": { "enum": ["audit", "enforce"] },
+          "decision_errno": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    {
+      "$comment": "(Phase 3) deny ở enforce trả errno âm; would_deny (audit) trả 0 cho nhân.",
+      "if": {
+        "properties": { "event_type": { "const": "policy_decision" }, "decision": { "const": "deny" } },
+        "required": ["event_type", "decision"]
+      },
+      "then": {
+        "properties": { "mode": { "const": "enforce" }, "decision_errno": { "type": "integer", "maximum": -1 } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "event_type": { "const": "policy_decision" }, "decision": { "const": "would_deny" } },
+        "required": ["event_type", "decision"]
+      },
+      "then": {
+        "properties": { "mode": { "const": "audit" }, "decision_errno": { "const": null } }
+      }
+    },
+    {
+      "$comment": "(Phase 3, INV-2) error_allow: lỗi tra map/policy -> fail-open; không có rule nào được coi là khớp.",
+      "if": {
+        "properties": { "event_type": { "const": "policy_decision" }, "decision": { "const": "error_allow" } },
+        "required": ["event_type", "decision"]
+      },
+      "then": {
+        "required": ["operation"],
+        "properties": { "rule_id": { "const": null }, "decision_errno": { "const": null } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "event_type": { "const": "policy_deployment" } },
+        "required": ["event_type"]
+      },
+      "then": { "required": ["policy"] }
+    }
+  ]
+}

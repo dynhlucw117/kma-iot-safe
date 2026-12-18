@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kma-iot-safe/schemas/target-report.schema.json",
+  "title": "KMA IoT Safe Target Report",
+  "description": "Provenance và báo cáo môi trường kernel đích do scripts/collect-target.sh sinh ra (Phase 0 S1). Chỉ bằng chứng tĩnh/tại chỗ; năng lực load/attach runtime nằm ở capabilities.json (S4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_version",
+    "collector",
+    "kernel",
+    "btf",
+    "config",
+    "lsm",
+    "tracing",
+    "bpffs",
+    "sysctl",
+    "lsm_hooks_btf",
+    "btf_symbols",
+    "services",
+    "router_web",
+    "checks"
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "abi": { "type": "string", "enum": ["arm-eabi", "arm-oabi", "aarch64", "other", "unknown"] },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pid_snapshot", "ppid", "comm", "exe", "root", "starttime", "boot_id", "cmdline", "exe_sha256", "elf"],
+      "properties": {
+        "pid_snapshot": { "type": "integer", "minimum": 1, "description": "Chỉ là bằng chứng thời điểm chụp, không dùng làm cấu hình." },
+        "ppid": { "type": "integer", "minimum": 0 },
+        "comm": { "type": "string" },
+        "exe": { "type": "string" },
+        "root": { "type": "string" },
+        "starttime": { "type": "integer", "minimum": 0, "description": "Trường 22 /proc/<pid>/stat (clock ticks từ boot)." },
+        "boot_id": { "type": "string" },
+        "cmdline": { "type": "string" },
+        "exe_sha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "const": "" }] },
+        "elf": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["class", "endian", "machine", "abi"],
+          "properties": {
+            "class": { "type": "integer", "enum": [0, 32, 64] },
+            "endian": { "type": "string", "enum": ["little", "big", "unknown"] },
+            "machine": { "type": "integer", "minimum": 0 },
+            "abi": { "$ref": "#/$defs/abi" }
+          }
+        },
+        "reason": { "type": "string", "description": "Chỉ có ở services.excluded: lý do không gán service ID." }
+      }
+    }
+  },
+  "properties": {
+    "report_version": { "const": 1 },
+    "collector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["git_rev", "collected_at", "expect_kernel", "firmware_root"],
+      "properties": {
+        "git_rev": { "type": "string" },
+        "collected_at": { "type": "string", "format": "date-time" },
+        "expect_kernel": { "type": "string" },
+        "firmware_root": { "type": "string" },
+        "mounted_by_collector": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["release", "machine", "version", "uname"],
+      "properties": {
+        "release": { "type": "string", "minLength": 1 },
+        "machine": { "type": "string", "minLength": 1 },
+        "version": { "type": "string" },
+        "uname": { "type": "string" },
+        "boot_id": { "type": "string" }
+      }
+    },
+    "btf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present", "file", "sha256", "guest_sha256", "size", "source"],
+      "properties": {
+        "present": { "type": "boolean" },
+        "file": { "type": "string" },
+        "sha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "const": "" }] },
+        "guest_sha256": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "const": "" }] },
+        "size": { "type": "integer", "minimum": 0 },
+        "source": { "type": "string", "enum": ["guest:/sys/kernel/btf/vmlinux"] }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "file", "sha256", "required"],
+      "properties": {
+        "source": { "type": "string", "enum": ["guest:/proc/config.gz", "host-build"] },
+        "file": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "required": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "enum": ["y", "m", "missing", "not_in_kernel"] }
+        }
+      }
+    },
+    "lsm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active", "has_bpf"],
+      "properties": {
+        "active": { "type": "array", "items": { "type": "string" } },
+        "has_bpf": { "type": "boolean" }
+      }
+    },
+    "tracing": {
+      "type": "object",
+      "additionalProperties": { "type": "boolean" },
+      "required": ["raw_syscalls:sys_enter", "raw_syscalls:sys_exit"]
+    },
+    "bpffs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mounted"],
+      "properties": { "mounted": { "type": "boolean" } }
+    },
+    "sysctl": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "lsm_hooks_btf": {
+      "type": "object",
+      "additionalProperties": { "type": "boolean" },
+      "minProperties": 1
+    },
+    "btf_symbols": {
+      "type": "object",
+      "additionalProperties": { "type": "boolean" }
+    },
+    "services": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["httpd", "excluded"],
+      "properties": {
+        "httpd": { "type": "array", "items": { "$ref": "#/$defs/instance" } },
+        "excluded": { "type": "array", "items": { "$ref": "#/$defs/instance" } }
+      }
+    },
+    "router_web": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "http_code"],
+      "properties": {
+        "url": { "type": "string" },
+        "http_code": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "detail"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(AC|FR|NFR)-[A-Z]+-[0-9]{3}$" },
+          "status": { "type": "string", "enum": ["pass", "fail", "partial", "deferred"] },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}

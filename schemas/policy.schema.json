@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kma-iot-safe/schemas/policy.schema.json",
+  "title": "KMA IoT Safe — gói policy",
+  "description": "Một policy version hoàn chỉnh (Phase 3, docs/04 §8). scripts/py/policy.py validate rồi compile gói này thành file .kpol cho kis_agent observe --policy. Agent C không parse JSON. Thay policy là thay CẢ gói: version mới phải lớn hơn version đang chạy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["policy_version", "rules"],
+  "properties": {
+    "policy_version": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "global_mode": {
+      "enum": ["audit", "enforce"],
+      "default": "audit",
+      "description": "Công tắc toàn cục (docs/04 §7): enforce chỉ khi global_mode=enforce VÀ rule.mode=enforce VÀ capable(operation). Compiler gộp sẵn vào mode của từng entry; đưa về audit khẩn cấp = phát version mới với global_mode=audit."
+    },
+    "description": { "type": "string", "maxLength": 1000 },
+    "rules": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": { "$ref": "rule.schema.json" }
+    }
+  }
+}

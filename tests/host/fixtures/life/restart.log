@@ -1,0 +1,19 @@
+life start-r1 pid=30879 mono=3291074686823
+life killed-r1 pid=31028 mono=3305729687606
+life start-r2 pid=31098 mono=3315858076650
+life killed-r2 pid=31230 mono=3330754572689
+life start-r3 pid=31291 mono=3339633507600
+life killed-r3 pid=31414 mono=3354319321263
+seed r1 root pid=30880 ppid=1 sid=30880
+seed r1 thread pid=30880 tid=30882
+seed r1 child pid=30883 ppid=30880 sid=30880
+seed r1 grandchild pid=30885 ppid=30883 sid=30880
+seed r2 root pid=31099 ppid=1 sid=31099
+seed r2 thread pid=31099 tid=31100
+seed r2 child pid=31101 ppid=31099 sid=31099
+seed r2 grandchild pid=31102 ppid=31101 sid=31099
+life settid want=30880 pid=30880 errno=0
+seed r3 root pid=30880 ppid=31292 sid=30880
+seed r3 thread pid=30880 tid=31294
+seed r3 child pid=31295 ppid=30880 sid=30880
+seed r3 grandchild pid=31297 ppid=31295 sid=30880

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kma-iot-safe/schemas/services.schema.json",
+  "title": "KMA IoT Safe — dịch vụ được bảo vệ",
+  "description": "Danh sách dịch vụ đăng ký theo executable identity (FR-SVC-001, quy tắc 25/26). Agent resolve exe bên trong root (openat2 RESOLVE_IN_ROOT) thành (dev, inode) và so root của task với (dev, inode) của thư mục root. Không dùng comm hay PID. scripts/py/services.py validate rồi đổi file này thành tham số --service của kis_agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "services"],
+  "properties": {
+    "version": { "const": 1 },
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["service_id", "exe", "root"],
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]{1,64}$",
+            "description": "Service ID logic, khớp subject.service_id của rule (vd. httpd)."
+          },
+          "exe": {
+            "type": "string",
+            "pattern": "^/[^@\\s]*$",
+            "maxLength": 255,
+            "description": "Đường executable NHÌN TỪ TRONG root (vd. /bin/httpd). Symlink được resolve trong root."
+          },
+          "root": {
+            "type": "string",
+            "pattern": "^/[^@\\s]*$",
+            "maxLength": 255,
+            "description": "Thư mục root (chroot) của dịch vụ, nhìn từ guest. Task chỉ được nhận là gốc khi fs->root của nó là thư mục này. \"/\" cho tiến trình không chroot."
+          },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      }
+    }
+  }
+}

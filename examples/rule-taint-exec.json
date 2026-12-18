@@ -1,0 +1,20 @@
+{
+  "id": 1101,
+  "version": 1,
+  "name": "Deny exec of service-written file",
+  "description": "Chặn chuỗi tải-về-rồi-thực-thi bằng inode taint. Bất kể tên file, symlink hay hard link. Không phá httpd vì httpd hiếm khi exec file chính nó vừa ghi.",
+  "enabled": true,
+  "mode": "enforce",
+  "subject": {
+    "service_id": "httpd",
+    "include_descendants": true
+  },
+  "operation": "process.exec",
+  "conditions": {
+    "target_taint": ["written_by_service"]
+  },
+  "action": "deny",
+  "log": true,
+  "severity": "critical",
+  "priority": 300
+}

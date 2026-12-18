@@ -1,0 +1,8 @@
+{"abi": "arm-eabi", "policy_version": 1, "entries_exec": 1,
+ "rules": {"total": 1, "kernel": 1, "detection_skipped": 0, "disabled": 0}, "unresolved": [],
+ "steps": [
+  {"name": "tree-a", "target": "/tmp/kma-iot-safe-test/deny-a32", "decision": "would_deny", "rule": 201, "severity": "high", "depth": 2,
+   "stat": "deny-a32"},
+  {"name": "tree-o", "target": "/tmp/kma-iot-safe-test/other32", "decision": null},
+  {"name": "unrel-a", "target": "/tmp/kma-iot-safe-test/deny-a32", "decision": null, "lineage": false}
+ ]}

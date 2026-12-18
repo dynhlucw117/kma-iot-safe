@@ -1,0 +1,9 @@
+life root pid=11310 ppid=11308 start=220221 hz=100 mono=2202375564658
+life old1 pid=11312 ppid=11310 start=220240 hz=100 mono=2202423209794
+life freed1 pid=11312 mono=2202449462296
+life old2 pid=11335 ppid=11310 start=220619 hz=100 mono=2206210571426
+life freed2 pid=11335 mono=2206231520786
+life settid2 want=11335 pid=11335 errno=0
+life new2 pid=11335 ppid=11310 start=220623 hz=100 mono=2206250472521
+life settid want=11312 pid=11312 errno=0
+life probe pid=11312 ppid=11316 start=220301 hz=100 mono=2203115525026

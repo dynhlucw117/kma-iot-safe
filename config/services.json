@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "service_id": "httpd",
+      "exe": "/bin/httpd",
+      "root": "/emux/firmware/AC15-K61/squashfs-root",
+      "description": "Web quản trị Tenda AC15 (ARM32), chạy trong chroot firmware"
+    }
+  ]
+}

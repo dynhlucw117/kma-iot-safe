@@ -1,0 +1,51 @@
+{
+  "policy_version": 1,
+  "global_mode": "audit",
+  "description": "Policy cho scripts/demo.sh (P5-S1). @D@ / @C@ được demo.sh thay bằng thư mục demo trong guest / trong chroot; global_mode do demo.sh đặt theo chế độ (audit | enforce); rule baseline httpd của config/policy.json được ghép thêm lúc chạy. Mọi rule dịch vụ test là mode enforce: global_mode=audit hạ chúng về would_deny.",
+  "rules": [
+    {
+      "id": 701, "version": 1, "name": "demo: exec deny-e", "enabled": true, "mode": "enforce",
+      "subject": { "service_id": "svc-test", "include_descendants": true },
+      "operation": "process.exec", "conditions": { "path": "@D@/deny-e" },
+      "action": "deny", "log": true, "severity": "high", "priority": 100
+    },
+    {
+      "id": 702, "version": 1, "name": "demo: connect 127.66.0.0/16:7", "enabled": true, "mode": "enforce",
+      "subject": { "service_id": "svc-test", "include_descendants": true },
+      "operation": "network.connect",
+      "conditions": { "destination_cidr": "127.66.0.0/16", "destination_port": 7, "protocol": "tcp" },
+      "action": "deny", "log": true, "severity": "high", "priority": 100
+    },
+    {
+      "id": 703, "version": 1, "name": "demo: exec file do dịch vụ ghi", "enabled": true, "mode": "enforce",
+      "subject": { "service_id": "svc-test", "include_descendants": true },
+      "operation": "process.exec", "conditions": { "target_taint": ["written_by_service"] },
+      "action": "deny", "log": true, "severity": "critical", "priority": 300
+    },
+    {
+      "id": 704, "version": 1, "name": "demo: mmap PROT_EXEC file do dịch vụ ghi", "enabled": true, "mode": "enforce",
+      "subject": { "service_id": "svc-test", "include_descendants": true },
+      "operation": "memory.executable", "conditions": { "target_taint": ["written_by_service"] },
+      "action": "deny", "log": true, "severity": "critical", "priority": 300
+    },
+    {
+      "id": 705, "version": 1, "name": "demo: listen sau khi exec shell", "enabled": true, "mode": "enforce",
+      "subject": { "service_id": "svc-test", "include_descendants": true },
+      "operation": "network.listen", "conditions": { "require_flags": ["spawned_shell"] },
+      "action": "deny", "log": true, "severity": "critical", "priority": 250
+    },
+    {
+      "id": 711, "version": 1, "name": "demo: exec deny-a32 (ARM32)", "enabled": true, "mode": "enforce",
+      "subject": { "service_id": "svc-test32", "include_descendants": true },
+      "operation": "process.exec", "conditions": { "path": "@C@/deny-a32" },
+      "action": "deny", "log": true, "severity": "high", "priority": 100
+    },
+    {
+      "id": 712, "version": 1, "name": "demo: connect 127.66.0.0/16:7 (ARM32)", "enabled": true, "mode": "enforce",
+      "subject": { "service_id": "svc-test32", "include_descendants": true },
+      "operation": "network.connect",
+      "conditions": { "destination_cidr": "127.66.0.0/16", "destination_port": 7, "protocol": "tcp" },
+      "action": "deny", "log": true, "severity": "high", "priority": 100
+    }
+  ]
+}

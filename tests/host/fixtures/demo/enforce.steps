@@ -1,0 +1,37 @@
+step exec-path
+tree root pid=25976 ppid=25974
+tree child pid=25978 ppid=25976
+tree grandchild pid=25979 ppid=25978 exec /tmp/kma-iot-safe-demo/deny-e
+helper abi=aarch64 execv /tmp/kma-iot-safe-demo/deny-e: errno=1
+rc exec-path 42
+step connect
+connect tcp 127.66.0.5 7 pid=25995 ret=-1 errno=1
+rc connect 0
+step taint-exec
+seq copy /tmp/kma-iot-safe-demo/h64 /tmp/kma-iot-safe-demo/t/x1 pid=26030 ret=0 errno=0
+seq child pid=26039 ppid=26030 exec /tmp/kma-iot-safe-demo/t/x1
+helper abi=aarch64 execv /tmp/kma-iot-safe-demo/t/x1: errno=1
+rc taint-exec 42
+step taint-mmap
+seq copy /tmp/kma-iot-safe-demo/h64 /tmp/kma-iot-safe-demo/t/m1 pid=26062 ret=0 errno=0
+mmap x /tmp/kma-iot-safe-demo/t/m1 pid=26062 ret=-1 errno=1
+rc taint-mmap 0
+step shell-listen
+seq child pid=26082 ppid=26081 exec /tmp/kma-iot-safe-demo/fakesh
+listen 127.0.0.1 0 pid=26082 ret=-1 errno=1
+rc shell-listen 0
+step clean
+tree root pid=26098 ppid=26097
+tree child pid=26099 ppid=26098
+tree grandchild pid=26100 ppid=26099 exec /tmp/kma-iot-safe-demo/clean
+helper abi=aarch64 pid=26100
+rc clean 0
+step exec-path32
+tree root pid=26121 ppid=26120
+tree child pid=26122 ppid=26121
+tree grandchild pid=26123 ppid=26122 exec /tmp/kma-iot-safe-demo/deny-a32
+helper abi=arm-eabi execv /tmp/kma-iot-safe-demo/deny-a32: errno=1
+rc exec-path32 42
+step connect32
+connect tcp 127.66.0.5 7 pid=26146 ret=-1 errno=1
+rc connect32 0

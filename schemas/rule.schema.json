@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kma-iot-safe/schemas/rule.schema.json",
+  "title": "KMA IoT Safe Rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "version", "name", "enabled", "mode", "subject",
+    "operation", "conditions", "action", "log", "severity", "priority"
+  ],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 1000 },
+    "enabled": { "type": "boolean" },
+    "mode": { "enum": ["audit", "enforce"] },
+    "policy_mode": {
+      "enum": ["blacklist", "whitelist"],
+      "description": "Chế độ policy áp cho rule này; mặc định blacklist."
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service_id", "include_descendants"],
+      "properties": {
+        "service_id": { "type": "string", "pattern": "^[a-zA-Z0-9._-]{1,64}$" },
+        "include_descendants": { "type": "boolean" },
+        "include_root": {
+          "type": "boolean",
+          "description": "Áp cho chính process gốc dịch vụ; mặc định true."
+        },
+        "uid": { "type": "integer", "minimum": 0 },
+        "executable": { "type": "string", "maxLength": 255 }
+      }
+    },
+    "operation": {
+      "enum": [
+        "process.exec", "file.open", "file.read", "file.write",
+        "network.connect", "network.bind", "network.listen", "network.sendmsg",
+        "memory.executable", "process.signal", "process.ptrace",
+        "kernel.module_load", "kernel.module_unload", "bpf.access",
+        "fs.mount", "fs.unmount"
+      ]
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "path": { "type": "string", "maxLength": 255 },
+        "path_in": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "type": "string", "maxLength": 255 },
+          "uniqueItems": true
+        },
+        "path_prefix": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Tầng kiểm soát nhưng enforce bị HOÃN; audit-only tới khi trích path an toàn được chứng minh."
+        },
+        "destination_cidr": { "type": "string", "maxLength": 64 },
+        "destination_port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "destination_port_range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "to": { "type": "integer", "minimum": 0, "maximum": 65535 }
+          }
+        },
+        "protocol": { "enum": ["tcp", "udp", "any"] },
+        "address_family": { "enum": ["inet", "inet6", "any"] },
+        "target_taint": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "enum": ["written_by_service", "downloaded"] },
+          "description": "Tầng kiểm soát. Chỉ hợp lệ cho operation có đối tượng inode (exec/file/memory)."
+        },
+        "require_flags": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["connected_external", "wrote_tmp", "spawned_shell", "bound_listen", "loaded_tainted"]
+          },
+          "description": "Tầng kiểm soát. Subject phải có TẤT CẢ cờ này (behavior flags trong task storage)."
+        },
+        "exclude_flags": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["connected_external", "wrote_tmp", "spawned_shell", "bound_listen", "loaded_tainted"]
+          },
+          "description": "Tầng kiểm soát. Subject KHÔNG được có bất kỳ cờ nào trong đây."
+        },
+        "command_contains": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Tầng PHÁT HIỆN (userspace). Chỉ dùng với action=alert; không enforce được."
+        }
+      }
+    },
+    "action": { "enum": ["allow", "deny", "alert"] },
+    "log": { "type": "boolean" },
+    "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+    "priority": { "type": "integer", "minimum": 0, "maximum": 100000 }
+  },
+  "allOf": [
+    {
+      "$comment": "target_taint chỉ cho operation có đối tượng inode.",
+      "if": {
+        "properties": { "conditions": { "required": ["target_taint"] } },
+        "required": ["conditions"]
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "enum": ["process.exec", "file.open", "file.read", "file.write", "memory.executable"]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "command_contains là tầng phát hiện: bắt buộc action=alert.",
+      "if": {
+        "properties": { "conditions": { "required": ["command_contains"] } },
+        "required": ["conditions"]
+      },
+      "then": {
+        "properties": { "action": { "const": "alert" } }
+      }
+    },
+    {
+      "$comment": "điều kiện mạng chỉ cho operation mạng.",
+      "if": {
+        "anyOf": [
+          { "properties": { "conditions": { "required": ["destination_cidr"] } } },
+          { "properties": { "conditions": { "required": ["destination_port"] } } },
+          { "properties": { "conditions": { "required": ["destination_port_range"] } } }
+        ],
+        "required": ["conditions"]
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "enum": ["network.connect", "network.bind", "network.listen", "network.sendmsg"]
+          }
+        }
+      }
+    }
+  ]
+}

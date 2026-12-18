@@ -1,0 +1,5 @@
+/emux/firmware/AC15-K61/squashfs-root/tmp/kma-iot-safe-test/w.txt 29 259712
+/emux/firmware/AC15-K61/squashfs-root/tmp/kma-iot-safe-test/c.txt 29 259716
+/emux/firmware/AC15-K61/squashfs-root/tmp/kma-iot-safe-test/retry.txt 29 259713
+/emux/firmware/AC15-K61/squashfs-root/tmp/kma-iot-safe-test/rc.txt 29 259715
+/emux/firmware/AC15-K61/squashfs-root/tmp/kma-iot-safe-test/kis_exec_helper32 29 257847

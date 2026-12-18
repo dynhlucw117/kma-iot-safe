@@ -1,0 +1,17 @@
+life root pid=10525 ppid=1 start=211915 hz=100 mono=2119254008704
+life spawned k=0 pid=10526 kind=0
+life child pid=10526 ppid=10525 start=211925 hz=100 mono=2119277955154
+life spawned k=1 pid=10527 kind=1
+life spawned k=2 pid=10528 kind=2
+life child pid=10527 ppid=10525 start=211926 hz=100 mono=2119286275330
+life spawned k=3 pid=10530 kind=3
+life child pid=10528 ppid=10525 start=211928 hz=100 mono=2119361899618
+life child pid=10530 ppid=10525 start=211932 hz=100 mono=2119386264471
+life grandchild pid=10529 ppid=10526 start=211929 hz=100 mono=2119375129535
+life thread pid=10527 tid=10533
+life grandchild pid=10532 ppid=10528 start=211941 hz=100 mono=2119465560353
+life grandchild pid=10534 ppid=10527 start=211945 hz=100 mono=2119513394079
+life grandchild pid=10536 ppid=10530 start=211945 hz=100 mono=2119500090319
+life zombie-hold pid=10526 mono=2121402478986
+life zombie-reaped pid=10526 mono=2126408973922
+life root-exit pid=10525 mono=2130413397344

@@ -1,0 +1,4 @@
+/root/kma-iot-safe-test/w.txt 65024 11527
+/root/kma-iot-safe-test/retry.txt 65024 11528
+/root/kma-iot-safe-test/rc.txt 65024 11530
+/tmp/kma-iot-safe-test/kis_exec_helper64 25 672

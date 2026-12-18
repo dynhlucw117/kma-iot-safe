@@ -1,0 +1,321 @@
+{
+  "capabilities_version": 1,
+  "generated_at": "2026-10-05T11:37:23+00:00",
+  "kernel": {
+    "release": "6.6.86-ac15-lsm",
+    "version": "#2 SMP PREEMPT Mon Oct  5 13:43:02 +07 2026",
+    "machine": "aarch64",
+    "boot_id": "4389a8fb-d925-4183-ae54-365fa13ad62d"
+  },
+  "agent": {
+    "git_rev": "2a3863f-dirty",
+    "btf_sha256": "8af71739712f6eb08e5dfa5b95d282769eb3afbdc09960df40fc86f6be358a31",
+    "libbpf": "v1.4",
+    "probe_tgid": 21854,
+    "elapsed_ms": 79659,
+    "load_mode": {
+      "hooks": "batch",
+      "features": "batch"
+    }
+  },
+  "report_ref": {
+    "release": "6.6.86-ac15-lsm",
+    "version": "#2 SMP PREEMPT Mon Oct  5 13:43:02 +07 2026",
+    "boot_id": "4389a8fb-d925-4183-ae54-365fa13ad62d",
+    "btf_sha256": "8af71739712f6eb08e5dfa5b95d282769eb3afbdc09960df40fc86f6be358a31"
+  },
+  "hooks": [
+    {
+      "hook": "bprm_check_security",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "fork + execve /bin/true",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 304,
+      "capability": "lsm"
+    },
+    {
+      "hook": "file_open",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "open file test",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "socket_connect",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "UDP connect 127.0.0.1:9",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "socket_bind",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "TCP bind 127.0.0.1:0",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "socket_listen",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "TCP bind + listen 127.0.0.1",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "socket_sendmsg",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "UDP sendto 127.0.0.1:9",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "mmap_file",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "mmap PROT_READ file test",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "file_mprotect",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "mprotect vùng anon RW -> R",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "kernel_read_file",
+      "attach_ok": true,
+      "fired": "deferred_phase4",
+      "hits": 0,
+      "trigger": "không kích hoạt (Phase 4)",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "kernel_load_data",
+      "attach_ok": true,
+      "fired": "deferred_phase4",
+      "hits": 0,
+      "trigger": "không kích hoạt (Phase 4)",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "task_kill",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 2,
+      "trigger": "kill(con, 0)",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "ptrace_access_check",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "đọc /proc/<con>/environ",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "bpf",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "bpf(BPF_PROG_GET_NEXT_ID)",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    },
+    {
+      "hook": "task_alloc",
+      "attach_ok": true,
+      "fired": true,
+      "hits": 1,
+      "trigger": "fork()",
+      "trigger_ret": 0,
+      "xlated_len": 256,
+      "jited_len": 312,
+      "capability": "lsm"
+    }
+  ],
+  "features": {
+    "ringbuf": {
+      "ok": true,
+      "detail": "lsm/file_open submit, userspace nhận 1/1 record đúng tgid+ino"
+    },
+    "task_storage": {
+      "ok": true,
+      "detail": "bpf_task_storage_get từ lsm/file_open: đếm 2 sau 2 lần open"
+    },
+    "inode_storage": {
+      "ok": true,
+      "detail": "bpf_inode_storage_get: đặt magic 1 lần, thấy lại 1 lần (ino 1220)"
+    },
+    "iter_task": {
+      "ok": true,
+      "detail": "đọc 112 task qua iter/task, có PID probe"
+    },
+    "raw_tp": {
+      "ok": true,
+      "detail": "1000 getppid -> 1000 hit"
+    }
+  },
+  "operations": {
+    "process.exec": {
+      "hooks": [
+        "bprm_check_security"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "file.open": {
+      "hooks": [
+        "file_open"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "file.read": {
+      "hooks": [
+        "file_open"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "file.write": {
+      "hooks": [
+        "file_open"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "network.connect": {
+      "hooks": [
+        "socket_connect"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "network.bind": {
+      "hooks": [
+        "socket_bind"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "network.listen": {
+      "hooks": [
+        "socket_listen"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "network.sendmsg": {
+      "hooks": [
+        "socket_sendmsg"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "memory.executable": {
+      "hooks": [
+        "mmap_file",
+        "file_mprotect"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "kernel.module_load": {
+      "hooks": [
+        "kernel_read_file",
+        "kernel_load_data"
+      ],
+      "capability": "lsm",
+      "trigger_verified": false,
+      "reason": "đã attach; chưa kích hoạt thật: kernel_read_file, kernel_load_data (Phase 4)"
+    },
+    "process.signal": {
+      "hooks": [
+        "task_kill"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "process.ptrace": {
+      "hooks": [
+        "ptrace_access_check"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "bpf.access": {
+      "hooks": [
+        "bpf"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "lineage.task_alloc": {
+      "hooks": [
+        "task_alloc"
+      ],
+      "capability": "lsm",
+      "trigger_verified": true
+    },
+    "kernel.module_unload": {
+      "hooks": [],
+      "capability": "audit_only",
+      "trigger_verified": false,
+      "reason": "không có hook LSM phù hợp (docs/03 §3)"
+    }
+  },
+  "checks": [
+    {
+      "id": "AC-ENV-004",
+      "status": "pass",
+      "detail": "14/14 hook attach, 12 bắn thật, deferred_phase4: kernel_read_file, kernel_load_data; tính năng 5/5"
+    }
+  ]
+}

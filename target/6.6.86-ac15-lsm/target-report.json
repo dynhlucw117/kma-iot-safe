@@ -1,0 +1,170 @@
+{
+  "report_version": 1,
+  "collector": {
+    "git_rev": "b8c4e02-dirty",
+    "collected_at": "2026-10-19T01:55:28+00:00",
+    "expect_kernel": "6.6.86-ac15-lsm",
+    "firmware_root": "/emux/firmware/AC15-K61/squashfs-root",
+    "mounted_by_collector": []
+  },
+  "kernel": {
+    "release": "6.6.86-ac15-lsm",
+    "machine": "aarch64",
+    "version": "#2 SMP PREEMPT Mon Oct  5 13:43:02 +07 2026",
+    "uname": "Linux Tenda 6.6.86-ac15-lsm #2 SMP PREEMPT Mon Oct  5 13:43:02 +07 2026 aarch64 GNU/Linux",
+    "boot_id": "9545b429-16c5-4ce6-adb3-fafa1bd9d3c6"
+  },
+  "btf": {
+    "present": true,
+    "file": "vmlinux.btf",
+    "sha256": "8af71739712f6eb08e5dfa5b95d282769eb3afbdc09960df40fc86f6be358a31",
+    "guest_sha256": "8af71739712f6eb08e5dfa5b95d282769eb3afbdc09960df40fc86f6be358a31",
+    "size": 7497231,
+    "source": "guest:/sys/kernel/btf/vmlinux"
+  },
+  "config": {
+    "source": "guest:/proc/config.gz",
+    "file": "kernel.config",
+    "sha256": "d2fc3548d3b2a0c0e209f3e3999f3054a57f2aeb7d3a6a068753eeecd4fe3e54",
+    "required": {
+      "CONFIG_BPF": "y",
+      "CONFIG_BPF_SYSCALL": "y",
+      "CONFIG_BPF_JIT": "y",
+      "CONFIG_BPF_LSM": "y",
+      "CONFIG_ARM64": "y",
+      "CONFIG_COMPAT": "y",
+      "CONFIG_SECURITY": "y",
+      "CONFIG_SECURITYFS": "y",
+      "CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS": "y",
+      "CONFIG_DEBUG_INFO_BTF": "y",
+      "CONFIG_FTRACE": "y",
+      "CONFIG_TRACEPOINTS": "y",
+      "CONFIG_BPF_EVENTS": "y",
+      "CONFIG_SECURITY_NETWORK": "y",
+      "CONFIG_BPF_LSM_TASK_STORAGE": "not_in_kernel"
+    }
+  },
+  "lsm": {
+    "active": [
+      "capability",
+      "bpf"
+    ],
+    "has_bpf": true
+  },
+  "tracing": {
+    "raw_syscalls:sys_enter": true,
+    "raw_syscalls:sys_exit": true,
+    "syscalls:sys_enter_execve": true,
+    "sched:sched_process_exec": true
+  },
+  "bpffs": {
+    "mounted": true
+  },
+  "sysctl": {
+    "kernel.unprivileged_bpf_disabled": "2",
+    "net.core.bpf_jit_enable": "1",
+    "kernel.kptr_restrict": "0"
+  },
+  "lsm_hooks_btf": {
+    "bprm_check_security": true,
+    "file_open": true,
+    "socket_connect": true,
+    "socket_bind": true,
+    "socket_listen": true,
+    "socket_sendmsg": true,
+    "mmap_file": true,
+    "file_mprotect": true,
+    "kernel_read_file": true,
+    "kernel_load_data": true,
+    "task_kill": true,
+    "ptrace_access_check": true,
+    "bpf": true,
+    "task_alloc": true,
+    "file_permission": true,
+    "sb_mount": true,
+    "sb_umount": true
+  },
+  "btf_symbols": {
+    "bpf_task_storage_get": true,
+    "bpf_inode_storage_get": true,
+    "bpf_ringbuf_reserve": true,
+    "bpf_iter_task": true
+  },
+  "services": {
+    "httpd": [
+      {
+        "pid_snapshot": 2925,
+        "ppid": 2921,
+        "comm": "httpd",
+        "exe": "/emux/firmware/AC15-K61/squashfs-root/bin/httpd",
+        "root": "/emux/firmware/AC15-K61/squashfs-root",
+        "starttime": 22823,
+        "boot_id": "9545b429-16c5-4ce6-adb3-fafa1bd9d3c6",
+        "cmdline": "httpd",
+        "exe_sha256": "e2880dc6a19a9ac5122d8686047db12a223d062324de7c5b9c5b36e60674a7ab",
+        "elf": {
+          "class": 32,
+          "endian": "little",
+          "machine": 40,
+          "abi": "arm-eabi"
+        }
+      }
+    ],
+    "excluded": [
+      {
+        "pid_snapshot": 3544,
+        "ppid": 1,
+        "comm": "dhttpd",
+        "exe": "/emux/firmware/AC15-K61/squashfs-root/bin/dhttpd",
+        "root": "/emux/firmware/AC15-K61/squashfs-root",
+        "starttime": 28488,
+        "boot_id": "9545b429-16c5-4ce6-adb3-fafa1bd9d3c6",
+        "cmdline": "dhttpd",
+        "exe_sha256": "a20674b93b94ce9b385cce29a7d0f0e7bd67f0980e7d86dc60b00a6831ad8ba9",
+        "elf": {
+          "class": 32,
+          "endian": "little",
+          "machine": 40,
+          "abi": "arm-eabi"
+        },
+        "reason": "exe '/emux/firmware/AC15-K61/squashfs-root/bin/dhttpd' không khớp identity đã xác minh (/emux/firmware/AC15-K61/squashfs-root/bin/httpd)"
+      }
+    ]
+  },
+  "router_web": {
+    "url": "http://localhost:20080/",
+    "http_code": 302
+  },
+  "checks": [
+    {
+      "id": "AC-ENV-001",
+      "status": "pass",
+      "detail": "release=6.6.86-ac15-lsm (cần 6.6.86-ac15-lsm), machine=aarch64, ABI dịch vụ đang chạy=['arm-eabi']"
+    },
+    {
+      "id": "AC-ENV-002",
+      "status": "pass",
+      "detail": "present=True, sha host=8af71739712f guest=8af71739712f"
+    },
+    {
+      "id": "AC-ENV-003",
+      "status": "pass",
+      "detail": "lsm=capability,bpf"
+    },
+    {
+      "id": "AC-ENV-004",
+      "status": "partial",
+      "detail": "tĩnh: config thiếu=-, hook BTF thiếu=-, raw_syscalls thiếu=-, symbol=['bpf_task_storage_get', 'bpf_inode_storage_get', 'bpf_ringbuf_reserve', 'bpf_iter_task']; load/attach + map type runtime: Phase 0 S4"
+    },
+    {
+      "id": "AC-ENV-005",
+      "status": "pass",
+      "detail": "httpd=1 instance, router http://localhost:20080/ -> 302"
+    },
+    {
+      "id": "AC-HOST-006",
+      "status": "pass",
+      "detail": "BTF lấy từ guest:/sys/kernel/btf/vmlinux qua scripts/guest.sh pull"
+    }
+  ]
+}

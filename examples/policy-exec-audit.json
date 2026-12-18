@@ -1,0 +1,23 @@
+{
+  "policy_version": 1,
+  "global_mode": "audit",
+  "description": "Ví dụ P3-S1: audit exec một binary cụ thể (khớp theo (dev, inode) do agent resolve trong root của httpd). Đích phải là file thường, không phải symlink (busybox applet bị từ chối).",
+  "rules": [
+    {
+      "id": 3001, "version": 1, "name": "Audit exec of telnet daemon by httpd lineage",
+      "enabled": true, "mode": "audit",
+      "subject": { "service_id": "httpd", "include_descendants": true },
+      "operation": "process.exec",
+      "conditions": { "path": "/usr/sbin/utelnetd" },
+      "action": "deny", "log": true, "severity": "high", "priority": 100
+    },
+    {
+      "id": 3002, "version": 1, "name": "Alert on wget in httpd command (detection tier)",
+      "enabled": true, "mode": "audit",
+      "subject": { "service_id": "httpd", "include_descendants": true },
+      "operation": "process.exec",
+      "conditions": { "command_contains": "wget" },
+      "action": "alert", "log": true, "severity": "medium", "priority": 50
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+step det-listen
+seq child pid=4872 ppid=4870 exec /tmp/kma-iot-safe-test/fakesh
+listen 127.0.0.1 0 pid=4872 ret=-1 errno=1
+rc det-listen 0
+step ok-listen
+seq child pid=4906 ppid=4904 exec /tmp/kma-iot-safe-test/notsh
+listen 127.0.0.1 0 pid=4906 ret=0 errno=0
+rc ok-listen 0
+step root-listen
+listen 127.0.0.1 0 pid=4936 ret=0 errno=0
+rc root-listen 0
+step det-chain
+seq copy /tmp/kma-iot-safe-test/h64 /tmp/kma-iot-safe-test/c1 pid=4980 ret=0 errno=0
+connect udp 203.0.113.5 7 pid=4980 ret=0 errno=0
+seq child pid=4984 ppid=4980 exec /tmp/kma-iot-safe-test/c1
+helper abi=aarch64 execv /tmp/kma-iot-safe-test/c1: errno=1
+rc det-chain 42
+step chain-noext
+seq copy /tmp/kma-iot-safe-test/h64 /tmp/kma-iot-safe-test/c2 pid=5009 ret=0 errno=0
+seq child pid=5013 ppid=5009 exec /tmp/kma-iot-safe-test/c2
+helper abi=aarch64 pid=5013
+rc chain-noext 0
+step excl-plain
+connect tcp 127.66.0.5 7 pid=5042 ret=-1 errno=111
+rc excl-plain 0
+step excl-shell
+seq child pid=5089 ppid=5088 exec /tmp/kma-iot-safe-test/fakesh
+connect tcp 127.66.0.5 7 pid=5089 ret=-1 errno=1
+rc excl-shell 0

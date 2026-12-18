@@ -1,0 +1,37 @@
+step conn-enf
+connect tcp 127.66.0.5 7 pid=14681 ret=-1 errno=1
+rc conn-enf 0
+step allow-exc
+connect tcp 127.66.1.1 7 pid=14683 ret=-1 errno=111
+rc allow-exc 0
+step v4mapped
+connect tcp ::ffff:127.66.0.5 7 pid=14685 ret=-1 errno=1
+rc v4mapped 0
+step neg-port
+connect tcp 127.66.0.5 8 pid=14686 ret=-1 errno=111
+rc neg-port 0
+step neg-udp
+connect udp 127.66.0.5 7 pid=14688 ret=0 errno=0
+rc neg-udp 0
+step neg-cidr
+connect tcp 127.99.0.1 7 pid=14691 ret=-1 errno=111
+rc neg-cidr 0
+step exec-enf
+tree root pid=14693 ppid=14674
+tree child pid=14694 ppid=14693
+tree grandchild pid=14695 ppid=14694 exec /tmp/kma-iot-safe-test/deny-e
+helper abi=aarch64 execv /tmp/kma-iot-safe-test/deny-e: errno=1
+rc exec-enf 42
+step exec-ok
+tree root pid=14696 ppid=14674
+tree child pid=14698 ppid=14696
+tree grandchild pid=14699 ppid=14698 exec /tmp/kma-iot-safe-test/svc64
+connect tcp 127.99.0.1 7 pid=14699 ret=-1 errno=111
+rc exec-ok 0
+step unrel-conn
+connect tcp 127.66.0.5 7 pid=14702 ret=-1 errno=111
+rc unrel-conn 0
+step unrel-exec
+helper abi=aarch64 pid=14704 exec /tmp/kma-iot-safe-test/deny-e
+helper abi=aarch64 pid=14704
+rc unrel-exec 0

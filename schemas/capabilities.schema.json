@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kma-iot-safe/schemas/capabilities.schema.json",
+  "title": "KMA IoT Safe Kernel Capabilities",
+  "description": "Năng lực runtime của kernel đích do `kis_agent probe` đo bằng cách nạp/attach/dùng thật (Phase 0 S4, AC-ENV-004, docs/02 §6). Được scripts/py/capabilities.py finalize; checks luôn được tính lại khi validate. Khớp phần `capabilities` (additionalProperties) của AgentHealth trong api/openapi.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["capabilities_version", "generated_at", "kernel", "agent", "report_ref", "hooks", "features", "operations", "checks"],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "capability": { "enum": ["lsm", "audit_only"] },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "detail"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "detail": { "type": "string" }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hook", "attach_ok", "capability"],
+      "properties": {
+        "hook": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "attach_ok": { "type": "boolean" },
+        "capability": { "$ref": "#/$defs/capability" },
+        "fired": { "enum": [true, false, "deferred_phase4"], "description": "Hook có thật sự được kích hoạt bởi thao tác thật không; deferred_phase4 = chỉ attach, kích hoạt ở Phase 4" },
+        "hits": { "type": "integer", "minimum": 0 },
+        "trigger": { "type": "string" },
+        "trigger_ret": { "type": "integer" },
+        "xlated_len": { "type": "integer", "minimum": 0 },
+        "jited_len": { "type": "integer", "minimum": 0 },
+        "stage": { "type": "string", "description": "Bước lỗi khi attach_ok=false (open/load/attach)" },
+        "error": { "type": "integer" },
+        "log_tail": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "capabilities_version": { "const": 1 },
+    "generated_at": { "type": "string" },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["release", "version", "machine", "boot_id"],
+      "properties": {
+        "release": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "machine": { "type": "string", "minLength": 1 },
+        "boot_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["git_rev", "btf_sha256", "libbpf", "probe_tgid", "elapsed_ms", "load_mode"],
+      "properties": {
+        "git_rev": { "type": "string", "minLength": 1 },
+        "btf_sha256": { "$ref": "#/$defs/sha256" },
+        "libbpf": { "type": "string", "minLength": 1 },
+        "probe_tgid": { "type": "integer", "minimum": 1 },
+        "elapsed_ms": { "type": "integer", "minimum": 0 },
+        "load_mode": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hooks", "features"],
+          "description": "batch = nạp gộp một lần rồi attach từng cái; isolated = nạp gộp lỗi nên nạp riêng từng cái",
+          "properties": {
+            "hooks": { "enum": ["batch", "isolated"] },
+            "features": { "enum": ["batch", "isolated"] }
+          }
+        }
+      }
+    },
+    "report_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["release", "version", "boot_id", "btf_sha256"],
+      "description": "target-report.json mà kết quả được đối chiếu (boot_id có thể khác nếu guest đã reboot)",
+      "properties": {
+        "release": { "type": "string" },
+        "version": { "type": "string" },
+        "boot_id": { "type": "string" },
+        "btf_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "hooks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/hook" } },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ringbuf", "task_storage", "inode_storage", "iter_task", "raw_tp"],
+      "properties": {
+        "ringbuf": { "$ref": "#/$defs/feature" },
+        "task_storage": { "$ref": "#/$defs/feature" },
+        "inode_storage": { "$ref": "#/$defs/feature" },
+        "iter_task": { "$ref": "#/$defs/feature" },
+        "raw_tp": { "$ref": "#/$defs/feature" }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "description": "Thao tác ngữ nghĩa (docs/03 §3) → hook và năng lực",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hooks", "capability", "trigger_verified"],
+        "properties": {
+          "hooks": { "type": "array", "items": { "type": "string" } },
+          "capability": { "$ref": "#/$defs/capability" },
+          "trigger_verified": { "type": "boolean", "description": "Mọi hook của thao tác đã được kích hoạt thật (fired=true)" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "detail"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["pass", "fail"] },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}

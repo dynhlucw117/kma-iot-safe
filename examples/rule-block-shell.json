@@ -1,0 +1,20 @@
+{
+  "id": 1002,
+  "version": 1,
+  "name": "Block shell spawned by httpd (path-based, legacy)",
+  "description": "Rule theo path đơn giản. GIỮ LÀM VÍ DỤ ĐỐI CHIẾU: dễ né bằng busybox/symlink và có thể phá httpd (Tenda dùng /bin/sh cho cấu hình bình thường). Ưu tiên rule-taint-exec.json.",
+  "enabled": false,
+  "mode": "audit",
+  "subject": {
+    "service_id": "httpd",
+    "include_descendants": true
+  },
+  "operation": "process.exec",
+  "conditions": {
+    "path_in": ["/bin/sh", "/bin/ash", "/bin/bash"]
+  },
+  "action": "deny",
+  "log": true,
+  "severity": "critical",
+  "priority": 200
+}
